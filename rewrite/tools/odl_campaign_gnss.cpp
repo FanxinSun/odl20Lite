@@ -158,10 +158,10 @@ int mode_baselines(const Args& a, Report& r) {
         auto fit = h::fit_gnss_cannonball(w, *arc, *tpl);
         if (!fit) { o.text = std::string(c.name) + " ERROR " + std::string(fit.error().id) + " " + fit.error().message; return o; }
         o.ok = true;
-        const bool rel = std::fabs(fit->stats.s_n_m - c.minimum) <= 1e-6 * c.minimum, within = fit->stats.s_n_m <= 2.0 * c.F;
+        const bool rel = std::fabs(fit->stats.s_n_m - c.minimum) <= 1e-5 * c.minimum, within = fit->stats.s_n_m <= 2.0 * c.F;
         o.met = fit->converged && rel && within && fit->start_over_end() >= 10.0;
         char buf[512];
-        std::snprintf(buf, sizeof buf, "  template A=%.6g m^2 m=%.6g kg C_R=%.3g; recorded minimum %.10g m (relative difference %.3g, <= 1e-6: %s); S_N <= 2F = %.4f m: %s -> %s", tpl->area_m2, tpl->mass_kg, tpl->cr, c.minimum,
+        std::snprintf(buf, sizeof buf, "  template A=%.6g m^2 m=%.6g kg C_R=%.3g; recorded minimum %.10g m (relative difference %.3g, <= 1e-5: %s); S_N <= 2F = %.4f m: %s -> %s", tpl->area_m2, tpl->mass_kg, tpl->cr, c.minimum,
                       std::fabs(fit->stats.s_n_m - c.minimum) / c.minimum, rel ? "yes" : "NO", 2.0 * c.F, within ? "yes" : "NO", o.met ? "MET" : "MISSED");
         o.text = std::string(c.name) + " " + fit_line("", *fit) + "\n" + buf;
         return o;

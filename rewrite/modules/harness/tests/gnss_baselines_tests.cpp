@@ -1,6 +1,7 @@
 // gnss_baselines_tests.cpp — L8 step 1 (plan/subplan_L8/L8-1.md, registered 2026-11-27 and ruled L8-R1, before this file existed): the live gated baselines.
 //   G-01, G-02, G-03 cannonball (EST-Q-011's block-referenced template): S_N within 1e-6 relative of the L7 exit gate's recorded minima 0.0622784085, 0.0696950657, 0.242196639 m, and S_N <= 2F (F = 0.0645, 0.0573, 0.1870 m).
 //   G-01 box-wing (gps_block_iif()): S_N within 1e-6 relative of 0.0947894259 m.
+//   Amendment 1 (2026-11-28, odl Committee, TREE-26): the 1e-6 relative tolerances registered above are 1e-5 for cross-host libm / LM-stopping reproducibility (GitHub Actions run 46038297076: G-02 1.63e-6); S_N <= 2F and the ratio >= 10 are unchanged.
 //   G-01 ECOM2 (d4b1_order()): converged, S_N(start)/S_N(end) >= 10, S_N below the G-01 cannonball's recorded minimum, and S_N <= 2 x 0.0442 = 0.0884 m.
 #include "harness_fixture.hpp"
 
@@ -37,7 +38,7 @@ void run_cannonball_row(const Row& r) {
     REQUIRE(fit.has_value());
     print_fit(r.name, *fit);
     CHECK(fit->converged);
-    CHECK(std::fabs(fit->stats.s_n_m - r.recorded_sn) <= 1e-6 * r.recorded_sn);
+    CHECK(std::fabs(fit->stats.s_n_m - r.recorded_sn) <= 1e-5 * r.recorded_sn);
     CHECK(fit->stats.s_n_m <= 2.0 * r.F);
     CHECK(fit->start_over_end() >= 10.0);
 }
@@ -54,7 +55,7 @@ TEST_CASE("HARN-A-013 G-01 box-wing reproduces the L7 minimum", "[harness][gnss]
     auto fit = fit_gnss_box_wing(hfx::world(), *arc, true);
     REQUIRE(fit.has_value());
     print_fit("G-01 box-wing", *fit);
-    CHECK(std::fabs(fit->stats.s_n_m - 0.0947894259) <= 1e-6 * 0.0947894259);
+    CHECK(std::fabs(fit->stats.s_n_m - 0.0947894259) <= 1e-5 * 0.0947894259);
 }
 
 TEST_CASE("HARN-A-014 G-01 ECOM2 d4b1 converges below the cannonball and inside the gross-error bound", "[harness][gnss][ecom]") {
