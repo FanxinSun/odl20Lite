@@ -152,12 +152,15 @@ TEST_CASE("IOFM-A-050  CRD v1.01 round-trip on both real LightSail-2 .npt files 
 
     // Unknown version 3 refuses IOFM-F-001 in both read_crd and read_crd_passes.
     const char* bad_ver = "H1 CRD 3 2019 8 3 19\n"
-                          "H2 YARL 7090 5 13 3\n"
-                          "H3 lightsail2 1903629 4202 44420 0 1\n";
+                          "H2 YARL 7090 5 13 3 NASA\n"
+                          "H3 lightsail2 1903629 4202 44420 0 1 0\n"
+                          "H9\n";
     auto r_v3 = read_crd(bad_ver);
     REQUIRE_FALSE(r_v3.has_value());
     CHECK(r_v3.error().id == "IOFM-F-001");
+    CHECK(r_v3.error().message.find("version") != std::string::npos);
     auto p_v3 = read_crd_passes(bad_ver);
     REQUIRE_FALSE(p_v3.has_value());
     CHECK(p_v3.error().id == "IOFM-F-001");
+    CHECK(p_v3.error().message.find("version") != std::string::npos);
 }

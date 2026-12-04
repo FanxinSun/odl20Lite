@@ -162,6 +162,13 @@ TEST_CASE("IOFM-A-052  CPF v1.01 round-trip on LightSail-2 and hand-built v1 fix
     REQUIRE_FALSE(r_h1.has_value());
     CHECK(r_h1.error().id == "IOFM-F-001");
 
+    auto r_h1_int = read_cpf(
+        "H1 CPF 2 NXT 2019 8 30 19 7428 0\n"
+        "H2 1903629 4202 44420 2019 8 31 0 0 0 2019 9 5 0 0 0 60 1 1 0 0 0 0\n"
+        "H9\n");
+    REQUIRE_FALSE(r_h1_int.has_value());
+    CHECK(r_h1_int.error().id == "IOFM-F-001");
+
     // 22-token H2 under H1 CPF 2 refuses IOFM-F-001.
     auto r_h2 = read_cpf(
         "H1 CPF 2 NXT 2019 8 30 19 7428 0 lightsail2\n"
