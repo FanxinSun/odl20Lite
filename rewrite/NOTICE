@@ -112,6 +112,9 @@ SUMMARY
   nist-strd-nls-bennett5 Bennett5.dat, NIST/ITL Statistical Reference Datasets (Standard Reference Database 140), strd/nls/data/LINKS/DATA/, 7 088 bytes NIST-PUBLIC      data
   ucd-unicodedata    UnicodeData.txt, Unicode Character Database 15.1.0, Public/15.1.0/ucd/, 1 914 200 bytes Unicode-3.0      data
   ucd-specialcasing  SpecialCasing.txt, Unicode Character Database 15.1.0 (file header: Date: 2023-01-05, 20:35:03 GMT), Public/15.1.0/ucd/, 16 832 bytes Unicode-3.0      data
+  ilrs-lightsail2-np-201908 lightsail2_201908.npt (h1 CRD 1, 2019-08-03..2019-09-01, 54 lines, 4 088 bytes), EDC pub/slr/data/npt_crd/lightsail2/2019/ ILRS-PUBLIC      data
+  ilrs-lightsail2-np-201909 lightsail2_201909.npt (h1 CRD 1, 2019-09-01..2019-09-20, 104 lines, 7 770 bytes), EDC pub/slr/data/npt_crd/lightsail2/2019/ ILRS-PUBLIC      data
+  ilrs-lightsail2-cpf-190831 lightsail2_cpf_190831_7428.nxt (H1 CPF 1 NXT 2019-08-30 19 UTC, 7 204 lines, 590 627 bytes), EDC pub/slr/cpf_predicts/2019/lightsail2/ ILRS-PUBLIC      data
 
   Every licence above is permissive, with one exception: the stage exception
   (a release blocker), named in its entry below.  Plan §5 constraint 3
@@ -3224,6 +3227,108 @@ DATA INPUTS
               in associated Documentation -- is met by carrying it here, in
               NOTICE, which is generated from this note. The files are used as
               an ORACLE FOR TESTS, never linked and never shipped.
+
+  ilrs-lightsail2-np-201908  lightsail2_201908.npt (h1 CRD 1, 2019-08-03..2019-09-01, 54 lines, 4 088 bytes), EDC pub/slr/data/npt_crd/lightsail2/2019/
+    role      ILRS CRD v1.01 normal-point observations of LightSail-2 (NORAD 44420, COSPAR 1903629, SIC 4202) for August 2019 from the EUROLAS Data Center (3 sessions, 9 normal points, all from Yarragadee 70900513 at 532.000 nm; session 3 on 2019-08-31 21:48:28..21:49:54 UTC has 5 NPs in L8-2 cluster4d). L8 step 2 (plan/subplan_L8/L8-2.md): SLR orbit fit and SRP/drag recovery against S-01 / S-02.
+    licence   ILRS-PUBLIC
+    url       https://edc.dgfi.tum.de/pub/slr/data/npt_crd/lightsail2/2019/lightsail2_201908.npt
+    sha256    fd841dac62a6d59cb84ec277e4efcf8b047594f19857c6583259d53d8d5a0be8
+    retrieved 2026-12-05
+    note      "If you are using ILRS data or products for a research
+              publication, we ask that you properly acknowledge and or cite
+              the ILRS. The ILRS components are funded by their respective
+              institutions. The data and products are not copyrighted;
+              however, in the event that you publish data or results using
+              these data, we request that you include the following citation:
+              Pearlman, M.R., Noll, C.E., Pavlis, E.C. et al. The ILRS:
+              approaching 20 years and planning for the future. J Geod 93,
+              2161–2180 (2019). DOI:
+              https://doi.org/10.1007/s00190-019-01241-1 Furthermore, please
+              include SLR as a keyword in your papers."
+              (ilrs.gsfc.nasa.gov/about/cite.html, last modified Sep 19, 2022,
+              read 2026-10-06, sha256 511652b55ecbdc6affd70ed55cee0654b1ba2fe0
+              71acc735b3379deaa9c9ac8d). A statement that the products are not
+              copyrighted, with a citation requested: neither a licence grant
+              nor a restriction. This tree VENDORS the file: the tracked copy
+              at data/vendored/ilrs-
+              lightsail2-np-201908/lightsail2_201908.npt, raw and byte for
+              byte as pinned (why, in upstream_mutable_note). The statement
+              above -- the products are not copyrighted, a citation is
+              requested -- is neither a licence grant nor a restriction on
+              copying them, and it is the basis on which they are
+              redistributed; the citation requested is carried in this entry
+              and in NOTICE. CITATIONS THIS NOTICE CARRIES FOR THE ILRS
+              PRODUCTS: Pearlman, M.R., Noll, C.E., Pavlis, E.C. et al.
+              (2019), The ILRS: approaching 20 years and planning for the
+              future, J. Geod. 93, 2161-2180, doi:10.1007/s00190-019-01241-1.
+
+  ilrs-lightsail2-np-201909  lightsail2_201909.npt (h1 CRD 1, 2019-09-01..2019-09-20, 104 lines, 7 770 bytes), EDC pub/slr/data/npt_crd/lightsail2/2019/
+    role      ILRS CRD v1.01 normal-point observations of LightSail-2 (NORAD 44420, COSPAR 1903629, SIC 4202) for September 2019 from the EUROLAS Data Center (6 sessions stored out of chronological order, 16 normal points, all from Yarragadee 70900513 at 532.000 nm; 4 sessions / 10 NPs in L8-2 cluster4d). L8 step 2 (plan/subplan_L8/L8-2.md): SLR orbit fit and SRP/drag recovery against S-01 / S-02.
+    licence   ILRS-PUBLIC
+    url       https://edc.dgfi.tum.de/pub/slr/data/npt_crd/lightsail2/2019/lightsail2_201909.npt
+    sha256    c21a6e5fa45f3dd55cf6d6a8c3bf56adafaeb8d9b3e384b2a9de4785a7dee2da
+    retrieved 2026-12-05
+    note      "If you are using ILRS data or products for a research
+              publication, we ask that you properly acknowledge and or cite
+              the ILRS. The ILRS components are funded by their respective
+              institutions. The data and products are not copyrighted;
+              however, in the event that you publish data or results using
+              these data, we request that you include the following citation:
+              Pearlman, M.R., Noll, C.E., Pavlis, E.C. et al. The ILRS:
+              approaching 20 years and planning for the future. J Geod 93,
+              2161–2180 (2019). DOI:
+              https://doi.org/10.1007/s00190-019-01241-1 Furthermore, please
+              include SLR as a keyword in your papers."
+              (ilrs.gsfc.nasa.gov/about/cite.html, last modified Sep 19, 2022,
+              read 2026-10-06, sha256 511652b55ecbdc6affd70ed55cee0654b1ba2fe0
+              71acc735b3379deaa9c9ac8d). A statement that the products are not
+              copyrighted, with a citation requested: neither a licence grant
+              nor a restriction. This tree VENDORS the file: the tracked copy
+              at data/vendored/ilrs-
+              lightsail2-np-201909/lightsail2_201909.npt, raw and byte for
+              byte as pinned (why, in upstream_mutable_note). The statement
+              above -- the products are not copyrighted, a citation is
+              requested -- is neither a licence grant nor a restriction on
+              copying them, and it is the basis on which they are
+              redistributed; the citation requested is carried in this entry
+              and in NOTICE. CITATIONS THIS NOTICE CARRIES FOR THE ILRS
+              PRODUCTS: Pearlman, M.R., Noll, C.E., Pavlis, E.C. et al.
+              (2019), The ILRS: approaching 20 years and planning for the
+              future, J. Geod. 93, 2161-2180, doi:10.1007/s00190-019-01241-1.
+
+  ilrs-lightsail2-cpf-190831  lightsail2_cpf_190831_7428.nxt (H1 CPF 1 NXT 2019-08-30 19 UTC, 7 204 lines, 590 627 bytes), EDC pub/slr/cpf_predicts/2019/lightsail2/
+    role      ILRS CPF v1.01 consolidated prediction file for LightSail-2 (NORAD 44420, COSPAR 1903629, SIC 4202, seq 7428) from the EUROLAS Data Center (7 201 type-10 ITRS position records at 60 s, covering 2019-08-31 00:00:00..2019-09-05 00:00:00 UTC). L8 step 2 (plan/subplan_L8/L8-2.md): initial ITRS state seed at t_0 = 2019-09-02 09:18:00 UTC (MJD 58728, sod 33480.000000).
+    licence   ILRS-PUBLIC
+    url       https://edc.dgfi.tum.de/pub/slr/cpf_predicts/2019/lightsail2/lightsail2_cpf_190831_7428.nxt
+    sha256    c19cf876216eb92d646f6b2b8473a70f87688963b98fae8f9a17192dfcbae465
+    retrieved 2026-12-05
+    note      "If you are using ILRS data or products for a research
+              publication, we ask that you properly acknowledge and or cite
+              the ILRS. The ILRS components are funded by their respective
+              institutions. The data and products are not copyrighted;
+              however, in the event that you publish data or results using
+              these data, we request that you include the following citation:
+              Pearlman, M.R., Noll, C.E., Pavlis, E.C. et al. The ILRS:
+              approaching 20 years and planning for the future. J Geod 93,
+              2161–2180 (2019). DOI:
+              https://doi.org/10.1007/s00190-019-01241-1 Furthermore, please
+              include SLR as a keyword in your papers."
+              (ilrs.gsfc.nasa.gov/about/cite.html, last modified Sep 19, 2022,
+              read 2026-10-06, sha256 511652b55ecbdc6affd70ed55cee0654b1ba2fe0
+              71acc735b3379deaa9c9ac8d). A statement that the products are not
+              copyrighted, with a citation requested: neither a licence grant
+              nor a restriction. This tree VENDORS the file: the tracked copy
+              at data/vendored/ilrs-
+              lightsail2-cpf-190831/lightsail2_cpf_190831_7428.nxt, raw and
+              byte for byte as pinned (why, in upstream_mutable_note). The
+              statement above -- the products are not copyrighted, a citation
+              is requested -- is neither a licence grant nor a restriction on
+              copying them, and it is the basis on which they are
+              redistributed; the citation requested is carried in this entry
+              and in NOTICE. CITATIONS THIS NOTICE CARRIES FOR THE ILRS
+              PRODUCTS: Pearlman, M.R., Noll, C.E., Pavlis, E.C. et al.
+              (2019), The ILRS: approaching 20 years and planning for the
+              future, J. Geod. 93, 2161-2180, doi:10.1007/s00190-019-01241-1.
 
 ------------------------------------------------------------------------------
 BUILD-TIME TOOLS
