@@ -355,3 +355,9 @@ target_link_libraries(odl_campaign_gnss PRIVATE odl::harness Threads::Threads od
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(odl_campaign_gnss PRIVATE -ffp-contract=off)
 endif()
+
+add_executable(odl_campaign_slr odl_campaign_slr.cpp)
+target_link_libraries(odl_campaign_slr PRIVATE odl::harness odl_warnings)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(odl_campaign_slr PRIVATE -ffp-contract=off)
+endif()
