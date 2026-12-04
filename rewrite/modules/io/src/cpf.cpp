@@ -100,29 +100,54 @@ odl::Result<CpfFile, CpfError> read_cpf(std::string_view text) {
         const std::string& tag = toks[0];
 
         if (tag == "H1") {
-            auto ok = need(toks, 11, ln, "H1"); if (!ok.has_value()) return odl::err(ok.error());
+            auto ok3 = need(toks, 3, ln, "H1"); if (!ok3.has_value()) return odl::err(ok3.error());
             CpfHeader1 h;
             auto v = to_int(toks[2], ln, "version"); if (!v.has_value()) return odl::err(v.error());
+            if (*v != 1 && *v != 2) {
+                return odl::err(CpfError{"IOFM-F-001", "CPF line " + std::to_string(ln) +
+                    ": unsupported H1 format version " + std::to_string(*v)});
+            }
             h.version = *v;
-            h.source = toks[3];
-            auto py = to_int(toks[4], ln, "prod year"); if (!py.has_value()) return odl::err(py.error());
-            h.prod_year = *py;
-            auto pmo = to_int(toks[5], ln, "prod month"); if (!pmo.has_value()) return odl::err(pmo.error());
-            h.prod_month = *pmo;
-            auto pd = to_int(toks[6], ln, "prod day"); if (!pd.has_value()) return odl::err(pd.error());
-            h.prod_day = *pd;
-            auto ph = to_int(toks[7], ln, "prod hour"); if (!ph.has_value()) return odl::err(ph.error());
-            h.prod_hour = *ph;
-            auto sq = to_int(toks[8], ln, "sequence number"); if (!sq.has_value()) return odl::err(sq.error());
-            h.sequence_number = *sq;
-            auto sdq = to_int(toks[9], ln, "sub-daily sequence number"); if (!sdq.has_value()) return odl::err(sdq.error());
-            h.sub_daily_sequence_number = *sdq;
-            h.target_name = toks[10];
-            if (toks.size() > 11) h.notes = toks[11];
+            if (*v == 1) {
+                auto ok = need(toks, 10, ln, "H1"); if (!ok.has_value()) return odl::err(ok.error());
+                h.source = toks[3];
+                auto py = to_int(toks[4], ln, "prod year"); if (!py.has_value()) return odl::err(py.error());
+                h.prod_year = *py;
+                auto pmo = to_int(toks[5], ln, "prod month"); if (!pmo.has_value()) return odl::err(pmo.error());
+                h.prod_month = *pmo;
+                auto pd = to_int(toks[6], ln, "prod day"); if (!pd.has_value()) return odl::err(pd.error());
+                h.prod_day = *pd;
+                auto ph = to_int(toks[7], ln, "prod hour"); if (!ph.has_value()) return odl::err(ph.error());
+                h.prod_hour = *ph;
+                auto sq = to_int(toks[8], ln, "sequence number"); if (!sq.has_value()) return odl::err(sq.error());
+                h.sequence_number = *sq;
+                h.sub_daily_sequence_number = 0;
+                h.target_name = toks[9];
+                if (toks.size() > 10) h.notes = toks[10];
+            } else {
+                auto ok = need(toks, 11, ln, "H1"); if (!ok.has_value()) return odl::err(ok.error());
+                h.source = toks[3];
+                auto py = to_int(toks[4], ln, "prod year"); if (!py.has_value()) return odl::err(py.error());
+                h.prod_year = *py;
+                auto pmo = to_int(toks[5], ln, "prod month"); if (!pmo.has_value()) return odl::err(pmo.error());
+                h.prod_month = *pmo;
+                auto pd = to_int(toks[6], ln, "prod day"); if (!pd.has_value()) return odl::err(pd.error());
+                h.prod_day = *pd;
+                auto ph = to_int(toks[7], ln, "prod hour"); if (!ph.has_value()) return odl::err(ph.error());
+                h.prod_hour = *ph;
+                auto sq = to_int(toks[8], ln, "sequence number"); if (!sq.has_value()) return odl::err(sq.error());
+                h.sequence_number = *sq;
+                auto sdq = to_int(toks[9], ln, "sub-daily sequence number"); if (!sdq.has_value()) return odl::err(sdq.error());
+                h.sub_daily_sequence_number = *sdq;
+                h.target_name = toks[10];
+                if (toks.size() > 11) h.notes = toks[11];
+            }
             file.header1 = h;
             have_h1 = true;
         } else if (tag == "H2") {
-            auto ok = need(toks, 23, ln, "H2"); if (!ok.has_value()) return odl::err(ok.error());
+            const int ver = have_h1 ? file.header1.version : 2;
+            const std::size_t req = (ver == 1) ? 22 : 23;
+            auto ok = need(toks, req, ln, "H2"); if (!ok.has_value()) return odl::err(ok.error());
             CpfHeader2 h;
             auto id = to_long(toks[1], ln, "ilrs id"); if (!id.has_value()) return odl::err(id.error());
             h.ilrs_id = *id;
@@ -135,10 +160,12 @@ odl::Result<CpfFile, CpfError> read_cpf(std::string_view text) {
                            &h.end_minute, &h.end_second, &h.table_step_s, &h.compatible_with_tiv,
                            &h.target_class, &h.reference_frame, &h.rotational_angle_type,
                            &h.com_correction, &h.target_location};
-            for (std::size_t k = 0; k < 19; ++k) {
+            const std::size_t n_ints = (ver == 1 && toks.size() < 23) ? 18 : 19;
+            for (std::size_t k = 0; k < n_ints; ++k) {
                 auto v = to_int(toks[4 + k], ln, "H2 field"); if (!v.has_value()) return odl::err(v.error());
                 *ints[k] = *v;
             }
+            if (n_ints == 18) h.target_location = 0;
             file.header2 = h;
             have_h2 = true;
         } else if (tag == "10") {
@@ -192,8 +219,9 @@ odl::Result<std::string, CpfError> write_cpf(const CpfFile& file) {
     std::ostringstream out;
     const auto& h1 = file.header1;
     out << "H1 CPF " << h1.version << " " << h1.source << " " << h1.prod_year << " " << h1.prod_month
-        << " " << h1.prod_day << " " << h1.prod_hour << " " << h1.sequence_number << " "
-        << h1.sub_daily_sequence_number << " " << h1.target_name;
+        << " " << h1.prod_day << " " << h1.prod_hour << " " << h1.sequence_number;
+    if (h1.version != 1) out << " " << h1.sub_daily_sequence_number;
+    out << " " << h1.target_name;
     if (!h1.notes.empty()) out << " " << h1.notes;
     out << "\n";
 
@@ -204,8 +232,9 @@ odl::Result<std::string, CpfError> write_cpf(const CpfFile& file) {
         << h2.end_year << " " << h2.end_month << " " << h2.end_day << " " << h2.end_hour << " "
         << h2.end_minute << " " << h2.end_second << " "
         << h2.table_step_s << " " << h2.compatible_with_tiv << " " << h2.target_class << " "
-        << h2.reference_frame << " " << h2.rotational_angle_type << " " << h2.com_correction << " "
-        << h2.target_location << "\n";
+        << h2.reference_frame << " " << h2.rotational_angle_type << " " << h2.com_correction;
+    if (h1.version != 1) out << " " << h2.target_location;
+    out << "\n";
 
     // Every other header/trailer record type this reader carries opaque
     // (H3-H5, H9, 20/30/.../99, comments), in the file's own original order.

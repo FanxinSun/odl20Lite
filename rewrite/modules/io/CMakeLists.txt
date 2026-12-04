@@ -74,6 +74,14 @@ if(BUILD_TESTING)
     ODL_LEAP_SECOND_FILE="${_t01_leap_CACHE_PATH}"
     ODL_T01_OBJECT_TXT="${_t01_object_CACHE_PATH}"
     ODL_T01_USERTLE_TXT="${_t01_usertle_CACHE_PATH}")
+  # IOFM-A-049..052 (v1.5, L8-2): vendored LightSail-2 CRD v1.01 normal points and CPF v1.01 predictions.
+  odl_manifest_get(ilrs-lightsail2-np-201908 _ls2_np_201908)
+  odl_manifest_get(ilrs-lightsail2-np-201909 _ls2_np_201909)
+  odl_manifest_get(ilrs-lightsail2-cpf-190831 _ls2_cpf_190831)
+  target_compile_definitions(odl_io_tests PRIVATE
+    ODL_LIGHTSAIL2_NP_201908="${_ls2_np_201908_CACHE_PATH}"
+    ODL_LIGHTSAIL2_NP_201909="${_ls2_np_201909_CACHE_PATH}"
+    ODL_LIGHTSAIL2_CPF_190831="${_ls2_cpf_190831_CACHE_PATH}")
   # the legacy IAU-76/80 chain the prediction needs is ERFA's; PRIVATE, as in the frames tests
   target_link_libraries(odl_io_tests PRIVATE erfa)
 endif()

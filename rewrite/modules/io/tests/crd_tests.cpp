@@ -5,11 +5,23 @@
 
 #include <odl/io/crd.hpp>
 
+#include <fstream>
+#include <sstream>
+#include <string>
+
 using namespace odl;
 using namespace odl::io;
 using Catch::Matchers::WithinAbs;
 
 namespace {
+
+std::string slurp_crd(const char* path) {
+    std::ifstream in(path, std::ios::binary);
+    REQUIRE(in.good());
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
 
 /// `CRD2` §6's own printed sample file (full-rate/range-supplement/
 /// meteorological/calibration example, station MLRS, target LAGEOS2), copied
@@ -109,4 +121,43 @@ TEST_CASE("IOFM-A-013d  CRD round-trips: read(write(read(fixture))) == read(fixt
         REQUIRE(f2.has_value());
         CHECK(*f1 == *f2);
     }
+}
+
+TEST_CASE("IOFM-A-050  CRD v1.01 round-trip on both real LightSail-2 .npt files and strict v2 refusal non-regression",
+          "[io][crd][v1][gate]") {
+    for (const char* path : {ODL_LIGHTSAIL2_NP_201908, ODL_LIGHTSAIL2_NP_201909}) {
+        auto f1 = read_crd(slurp_crd(path));
+        REQUIRE(f1.has_value());
+        CHECK(f1->format.version == 1);
+        auto text2 = write_crd(*f1);
+        REQUIRE(text2.has_value());
+        auto f2 = read_crd(*text2);
+        REQUIRE(f2.has_value());
+        CHECK(*f1 == *f2);
+    }
+
+    // Strict v2 refusal non-regression: 6-token H2 under H1 CRD 2 refuses IOFM-F-001.
+    auto r_h2 = read_crd("H1 CRD 2 2007 3 20 14\n"
+                         "H2 YARL 7090 5 13 3\n"
+                         "H3 lightsail2 1903629 4202 44420 0 1 0\n");
+    REQUIRE_FALSE(r_h2.has_value());
+    CHECK(r_h2.error().id == "IOFM-F-001");
+
+    // 7-token H3 under H1 CRD 2 refuses IOFM-F-001.
+    auto r_h3 = read_crd("H1 CRD 2 2007 3 20 14\n"
+                         "H2 YARL 7090 5 13 3 NASA\n"
+                         "H3 lightsail2 1903629 4202 44420 0 1\n");
+    REQUIRE_FALSE(r_h3.has_value());
+    CHECK(r_h3.error().id == "IOFM-F-001");
+
+    // Unknown version 3 refuses IOFM-F-001 in both read_crd and read_crd_passes.
+    const char* bad_ver = "H1 CRD 3 2019 8 3 19\n"
+                          "H2 YARL 7090 5 13 3\n"
+                          "H3 lightsail2 1903629 4202 44420 0 1\n";
+    auto r_v3 = read_crd(bad_ver);
+    REQUIRE_FALSE(r_v3.has_value());
+    CHECK(r_v3.error().id == "IOFM-F-001");
+    auto p_v3 = read_crd_passes(bad_ver);
+    REQUIRE_FALSE(p_v3.has_value());
+    CHECK(p_v3.error().id == "IOFM-F-001");
 }

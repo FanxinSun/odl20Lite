@@ -118,9 +118,10 @@ odl::Result<void, CrdError> need(const std::vector<std::string>& toks, std::size
     return {};
 }
 
-// The field-by-field parsers, shared by the flat `read_crd` and by `read_crd_passes` (SPEC-io-formats.md §3.3 and §3.3.1).
-odl::Result<CrdStationHeader, CrdError> parse_station(const std::vector<std::string>& toks, int ln) {
-    auto ok = need(toks, 7, ln, "H2"); if (!ok.has_value()) return odl::err(ok.error());
+// The field-by-field parsers, shared by the flat `read_crd` and by `read_crd_passes` (SPEC-io-formats.md §3.3, §3.3.1 and §3.3.2).
+odl::Result<CrdStationHeader, CrdError> parse_station(const std::vector<std::string>& toks, int ln, int version) {
+    const std::size_t req = (version == 1) ? 6 : 7;
+    auto ok = need(toks, req, ln, "H2"); if (!ok.has_value()) return odl::err(ok.error());
     CrdStationHeader h;
     h.name = toks[1];
     auto si = to_int(toks[2], ln, "system id"); if (!si.has_value()) return odl::err(si.error());
@@ -131,12 +132,13 @@ odl::Result<CrdStationHeader, CrdError> parse_station(const std::vector<std::str
     h.occupancy = *oc;
     auto ts = to_int(toks[5], ln, "epoch time scale"); if (!ts.has_value()) return odl::err(ts.error());
     h.epoch_time_scale = *ts;
-    h.network = toks[6];
+    h.network = (toks.size() >= 7) ? toks[6] : std::string{};
     return h;
 }
 
-odl::Result<CrdTargetHeader, CrdError> parse_target(const std::vector<std::string>& toks, int ln) {
-    auto ok = need(toks, 8, ln, "H3"); if (!ok.has_value()) return odl::err(ok.error());
+odl::Result<CrdTargetHeader, CrdError> parse_target(const std::vector<std::string>& toks, int ln, int version) {
+    const std::size_t req = (version == 1) ? 7 : 8;
+    auto ok = need(toks, req, ln, "H3"); if (!ok.has_value()) return odl::err(ok.error());
     CrdTargetHeader h;
     h.name = toks[1];
     auto id = to_int(toks[2], ln, "ilrs id"); if (!id.has_value()) return odl::err(id.error());
@@ -147,7 +149,7 @@ odl::Result<CrdTargetHeader, CrdError> parse_target(const std::vector<std::strin
     h.spacecraft_time_scale = *sts;
     auto tc = to_int(toks[6], ln, "target class"); if (!tc.has_value()) return odl::err(tc.error());
     h.target_class = *tc;
-    h.target_location = toks[7];
+    h.target_location = (toks.size() >= 8) ? toks[7] : std::string{};
     return h;
 }
 
@@ -235,6 +237,7 @@ odl::Result<CrdConfig0, CrdError> parse_config0(const std::vector<std::string>& 
 odl::Result<CrdFile, CrdError> read_crd(std::string_view text) {
     CrdFile file;
     bool have_format = false;
+    int current_version = 2;
     auto lines = split_lines(text);
     for (int i = 0; i < static_cast<int>(lines.size()); ++i) {
         auto toks = tokenize(lines[static_cast<std::size_t>(i)]);
@@ -249,7 +252,12 @@ odl::Result<CrdFile, CrdError> read_crd(std::string_view text) {
                 auto ok = need(toks, 7, ln, "H1"); if (!ok.has_value()) return odl::err(ok.error());
                 CrdFormatHeader h;
                 auto v = to_int(toks[2], ln, "version"); if (!v.has_value()) return odl::err(v.error());
+                if (*v != 1 && *v != 2) {
+                    return odl::err(CrdError{"IOFM-F-001", "CRD line " + std::to_string(ln) +
+                        ": unsupported H1 format version " + std::to_string(*v)});
+                }
                 h.version = *v;
+                current_version = *v;
                 auto y = to_int(toks[3], ln, "year"); if (!y.has_value()) return odl::err(y.error());
                 h.year = *y;
                 auto mo = to_int(toks[4], ln, "month"); if (!mo.has_value()) return odl::err(mo.error());
@@ -263,12 +271,12 @@ odl::Result<CrdFile, CrdError> read_crd(std::string_view text) {
                 break;
             }
             case CrdRecordKind::Station: {
-                auto h = parse_station(toks, ln); if (!h.has_value()) return odl::err(h.error());
+                auto h = parse_station(toks, ln, current_version); if (!h.has_value()) return odl::err(h.error());
                 file.stations.push_back(*h);
                 break;
             }
             case CrdRecordKind::Target: {
-                auto h = parse_target(toks, ln); if (!h.has_value()) return odl::err(h.error());
+                auto h = parse_target(toks, ln, current_version); if (!h.has_value()) return odl::err(h.error());
                 file.targets.push_back(*h);
                 break;
             }
@@ -314,6 +322,7 @@ odl::Result<std::vector<CrdPass>, CrdError> read_crd_passes(std::string_view tex
     std::vector<CrdConfig0> inherited;          // header-level C0 records, before the first H4 under the current H2
     std::optional<CrdPass> current;             // the open block, if any
     int open_line = 0;                          // the line of its H4
+    int current_version = 2;
     auto structure = [](int ln, const std::string& tag, const std::string& why) {
         return odl::err(CrdError{"IOFM-F-013", "CRD line " + std::to_string(ln) + ", record " + tag + ": " + why});
     };
@@ -326,15 +335,23 @@ odl::Result<std::vector<CrdPass>, CrdError> read_crd_passes(std::string_view tex
         if (!kindr.has_value()) return odl::err(kindr.error());
         const std::string tag = upper(toks[0]);
         switch (*kindr) {
-            case CrdRecordKind::Format:
+            case CrdRecordKind::Format: {
                 if (current) return structure(ln, tag, "an H1 while the H4 block opened above is not closed by an H8");
+                auto ok = need(toks, 7, ln, "H1"); if (!ok.has_value()) return odl::err(ok.error());
+                auto v = to_int(toks[2], ln, "version"); if (!v.has_value()) return odl::err(v.error());
+                if (*v != 1 && *v != 2) {
+                    return odl::err(CrdError{"IOFM-F-001", "CRD line " + std::to_string(ln) +
+                        ": unsupported H1 format version " + std::to_string(*v)});
+                }
+                current_version = *v;
                 station.reset();
                 target.reset();
                 inherited.clear();
                 break;
+            }
             case CrdRecordKind::Station: {
                 if (current) return structure(ln, tag, "an H2 while the H4 block opened above is not closed by an H8");
-                auto h = parse_station(toks, ln); if (!h.has_value()) return odl::err(h.error());
+                auto h = parse_station(toks, ln, current_version); if (!h.has_value()) return odl::err(h.error());
                 station = *h;
                 target.reset();
                 inherited.clear();
@@ -342,7 +359,7 @@ odl::Result<std::vector<CrdPass>, CrdError> read_crd_passes(std::string_view tex
             }
             case CrdRecordKind::Target: {
                 if (current) return structure(ln, tag, "an H3 while the H4 block opened above is not closed by an H8");
-                auto h = parse_target(toks, ln); if (!h.has_value()) return odl::err(h.error());
+                auto h = parse_target(toks, ln, current_version); if (!h.has_value()) return odl::err(h.error());
                 target = *h;
                 break;
             }
@@ -435,11 +452,15 @@ odl::Result<std::string, CrdError> write_crd(const CrdFile& file) {
         << " " << file.format.day << " " << file.format.hour << "\n";
     for (const auto& s : file.stations) {
         out << "H2 " << s.name << " " << s.system_id << " " << s.system_number << " " << s.occupancy
-            << " " << s.epoch_time_scale << " " << s.network << "\n";
+            << " " << s.epoch_time_scale;
+        if (!(file.format.version == 1 && s.network.empty())) out << " " << s.network;
+        out << "\n";
     }
     for (const auto& t : file.targets) {
         out << "H3 " << t.name << " " << t.ilrs_id << " " << t.sic << " " << t.norad_id << " "
-            << t.spacecraft_time_scale << " " << t.target_class << " " << t.target_location << "\n";
+            << t.spacecraft_time_scale << " " << t.target_class;
+        if (!(file.format.version == 1 && t.target_location.empty())) out << " " << t.target_location;
+        out << "\n";
     }
     for (const auto& h : file.sessions) {
         out << "H4 " << h.data_type << " " << h.start_year << " " << h.start_month << " "

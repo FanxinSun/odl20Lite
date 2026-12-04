@@ -282,3 +282,65 @@ TEST_CASE("IOFM-A-038  the structure refusals, each alone and each naming its li
     // the real file is accepted (so none of these rules fires on it): see IOFM-A-034
     CHECK(read_crd_passes(slurp(ODL_LAGEOS1_NP_FILE)).has_value());
 }
+
+TEST_CASE("IOFM-A-049  real data: pinned LightSail-2 CRD v1.01 normal-point files "
+          "(2019-08: 3 passes, 9 NPs, 9 met; 2019-09: 6 passes, 16 NPs, 16 met)",
+          "[io][crd][passes][real][v1]") {
+    struct Expect {
+        const char* path;
+        std::size_t passes;
+        std::size_t nps;
+    };
+    const Expect files[] = {
+        {ODL_LIGHTSAIL2_NP_201908, 3, 9},
+        {ODL_LIGHTSAIL2_NP_201909, 6, 16},
+    };
+    for (const auto& ex : files) {
+        const std::string text = slurp(ex.path);
+        auto flat = read_crd(text);
+        REQUIRE(flat.has_value());
+        CHECK(flat->format.version == 1);
+        CHECK(flat->stations.size() == ex.passes);
+        CHECK(flat->targets.size() == ex.passes);
+        CHECK(flat->sessions.size() == ex.passes);
+        CHECK(flat->ranges.size() == ex.nps);
+
+        auto passes = read_crd_passes(text);
+        REQUIRE(passes.has_value());
+        CHECK(passes->size() == ex.passes);
+
+        std::size_t total_nps = 0;
+        std::size_t total_met = 0;
+        for (std::size_t i = 0; i < passes->size(); ++i) {
+            const auto& p = (*passes)[i];
+            CHECK(p.station.name == "YARL");
+            CHECK(p.station.system_id == 7090);
+            CHECK(p.station.system_number == 5);
+            CHECK(p.station.occupancy == 13);
+            CHECK(p.station.epoch_time_scale == 3);
+            CHECK(p.station.network.empty());
+            CHECK(p.time_scale == odl::time::TimeScale::UTC);
+            CHECK(p.target.name == "lightsail2");
+            CHECK(p.target.ilrs_id == 1903629);
+            CHECK(p.target.sic == "4202");
+            CHECK(p.target.norad_id == "44420");
+            CHECK(p.target.target_location.empty());
+            CHECK(p.station == flat->stations[i]);
+            CHECK(p.target == flat->targets[i]);
+            CHECK(p.session == flat->sessions[i]);
+            REQUIRE_FALSE(p.ranges.empty());
+            for (const auto& r : p.ranges) {
+                CHECK(r.kind == CrdRecordKind::NormalPointRange);
+                CHECK(r.epoch_event == 2);
+                auto wl = p.wavelength_nm(r.config_id);
+                REQUIRE(wl.has_value());
+                CHECK_THAT(*wl, WithinAbs(532.0, 1e-6));
+                CHECK(r == flat->ranges[total_nps]);
+                ++total_nps;
+            }
+            total_met += p.meteorology.size();
+        }
+        CHECK(total_nps == ex.nps);
+        CHECK(total_met == ex.nps);
+    }
+}
