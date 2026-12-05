@@ -115,6 +115,8 @@ SUMMARY
   ilrs-lightsail2-np-201908 lightsail2_201908.npt (h1 CRD 1, 2019-08-03..2019-09-01, 54 lines, 4 088 bytes), EDC pub/slr/data/npt_crd/lightsail2/2019/ ILRS-PUBLIC      data
   ilrs-lightsail2-np-201909 lightsail2_201909.npt (h1 CRD 1, 2019-09-01..2019-09-20, 104 lines, 7 770 bytes), EDC pub/slr/data/npt_crd/lightsail2/2019/ ILRS-PUBLIC      data
   ilrs-lightsail2-cpf-190831 lightsail2_cpf_190831_7428.nxt (H1 CPF 1 NXT 2019-08-30 19 UTC, 7 204 lines, 590 627 bytes), EDC pub/slr/cpf_predicts/2019/lightsail2/ ILRS-PUBLIC      data
+  seesat-acs3-iod-20240503 74-line factual IOD extract (5 476 bytes, LF) from SeeSat-L May-2024/0019.html (11 258 bytes, SHA-256 e630917169599ce8c424de9a5348022d8e1bfef61bc74a80daecd737ea11c9ae) FACTUAL-DATA-CITED data
+  horizons-acs3-l8-3-20240503 queried 2026-12-05, geocentric (500@399), ICRF, TDB, geometric (VEC_CORR='NONE'), 2024-05-03 22:10..22:15 TDB, 1-minute step, 6 rows FACTUAL-DATA-CITED data
 
   Every licence above is permissive, with one exception: the stage exception
   (a release blocker), named in its entry below.  Plan §5 constraint 3
@@ -3329,6 +3331,49 @@ DATA INPUTS
               PRODUCTS: Pearlman, M.R., Noll, C.E., Pavlis, E.C. et al.
               (2019), The ILRS: approaching 20 years and planning for the
               future, J. Geod. 93, 2161-2180, doi:10.1007/s00190-019-01241-1.
+
+  seesat-acs3-iod-20240503  74-line factual IOD extract (5 476 bytes, LF) from SeeSat-L May-2024/0019.html (11 258 bytes, SHA-256 e630917169599ce8c424de9a5348022d8e1bfef61bc74a80daecd737ea11c9ae)
+    role      74 pure 80-column factual IOD optical astrometric lines for ACS3 (NORAD 59588, 2024-077B) on 2024-05-03 22:11:43.424..22:11:47.863 UTC (4.439 s, Leiden COSPAR 4353), extracted with `grep '^59588 24 077B'` (zero HTML, zero prose, 74 lines x 73 chars + LF = 5 476 bytes) from SeeSat-L archive post 2024-05/0019.html. L8 step 3 (plan/subplan_L8/L8-3.md): optical angles orbit fit against O-01 (26.14 arcsec).
+    licence   FACTUAL-DATA-CITED
+    url       https://www.satobs.org/seesat/May-2024/0019.html
+    sha256    d7e5f8e3a7f3d690b8e1a2804a4a375a256a14f29b6cb1e274ec82077b847c5b
+    retrieved 2026-12-05
+    note      No copyright notice, licence, or redistribution terms stated on
+              https://www.satobs.org/ (7 951 bytes, SHA-256 cf9e001a3a3ed9e8b5
+              073e64da7def28d58a7c8d6491688e8e465a51c6667d51),
+              https://www.satobs.org/seesat/seesatindex.html (10 157 bytes,
+              SHA-256 af9d146e034fa63a2b9f755e160ec021688bf73b0e4146f248cd27e4
+              c4dc9796; mailing-list Space-Track TLE/RCS posting note only),
+              https://www.satobs.org/seesat/index.html, or 0019.html itself
+              (checked 2026-12-05, PROVENANCE.md §43.1). Factual astrometric
+              triplets (epoch, RA, Dec) extracted by `grep '^59588 24 077B'`
+              (zero HTML/prose) are uncopyrightable facts; vendored raw as
+              `acs3_4353_20240503.iod` (5 476 bytes, SHA-256 d7e5f8e3a7f3d690b
+              8e1a2804a4a375a256a14f29b6cb1e274ec82077b847c5b). Attribution:
+              Marco Langbroek, SatTrackCam Leiden (station 4353), via SeeSat-L
+              archive (https://www.satobs.org/seesat/May-2024/0019.html,
+              origin HTML SHA-256 e630917169599ce8c424de9a5348022d8e1bfef61bc7
+              4a80daecd737ea11c9ae); COSPAR 4353 WGS84 coordinates (52.15412
+              N, 4.49081 E, +0 m ASL) cited from
+              https://www.satobs.org/seesat/Aug-2024/0175.html (SHA-256 2a950d
+              b84a5f784edf89ea457d23320ca53de27e32cb168233017235757a9676).
+
+  horizons-acs3-l8-3-20240503  queried 2026-12-05, geocentric (500@399), ICRF, TDB, geometric (VEC_CORR='NONE'), 2024-05-03 22:10..22:15 TDB, 1-minute step, 6 rows
+    role      JPL Horizons vector-table ephemeris for ACS3 (SPK -159588), 6 geometric ICRF/TDB states at 1-minute step covering 2024-05-03 22:10..22:15 TDB — initial state seed at 2024-May-03 22:13:00.0000 TDB bracketing the Leiden 4353 pass for L8 step 3 (plan/subplan_L8/L8-3.md). Header 'Revised: Dec 04, 2026'; 134 lines, 6 690 bytes.
+    licence   FACTUAL-DATA-CITED
+    url       https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-159588%27&OBJ_DATA=%27YES%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%40399%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&TIME_TYPE=%27TDB%27&VEC_CORR=%27NONE%27&START_TIME=%272024-05-03%2022%3A10%27&STOP_TIME=%272024-05-03%2022%3A15%27&STEP_SIZE=%271%20m%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27
+    sha256    2deb4db34c51ab814f542bfa789c00adc4b98e25a4948d9b3e325d3df036ebe0
+    retrieved 2026-12-05
+    note      No terms stated for Horizons output data specifically (the
+              search: HZAPI's own manual, ssd.jpl.nasa.gov/policy.html [404],
+              JPL's own Image Use Policy [scoped to images/video], NASA's own
+              general content page [an images/audio/video/media list], the SSD
+              site's own citation guidance [a request, not a stated right]) —
+              RS14's own reasoning applies (SPEC-spacecraft.md §2.2): computed
+              positions are factual data, not an expression, and this tree
+              cites the source rather than claiming a grant nobody found.
+              Attribution: "Data: JPL Horizons System (Solar System Dynamics
+              Group, NASA/JPL-Caltech), ssd.jpl.nasa.gov/horizons".
 
 ------------------------------------------------------------------------------
 BUILD-TIME TOOLS

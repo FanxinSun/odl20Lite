@@ -9346,3 +9346,37 @@ Ordering of the block means on both days: `IIF > IIR-B > IIR-A > IIR-M > IIIA` (
   - Gate 14 (`interpretercheck`): `ok       no script interpreter in the build, the tests or CI (files looked at by name and first line: 542; build files read for words: 40; workflow files read for words: 1; allowlisted lines: 3)`.
 - **Archived log:** `gh_47484802807.log` (`3,721` lines, SHA-256 `ff1aa409c8fb528a9a4b37737802a622de46ee66744bdf0f49a73bb3604761a5`) saved in `R1/` and mirrored to both `~/.claude/handover/2026-10-06-odl-rewrite-L8.REPORT.files/` and `odl20Lite-work/backups/2026-10-06-odl-rewrite-L8.REPORT.files/` (`cmp -s` exit `0`).
 - **Closure:** `L8-2` is marked **`DONE`** in `plan/PLAN.md` (§3.9, 2 of 5 done) and `plan/subplan_L8/L8-2.md`. Next open step: `L8-3` (Optical angles).
+
+---
+
+## 43. L8 step 3 — Optical angles (ACS3 / SeeSat-L COSPAR 4353)
+
+### 43.1 Input acquisition, manifest pin-in, HTML-guard finding, and pre-registration (TREE-34 / TREE-34B, 2026-12-05)
+
+- **User approval & seat assignment:** Plain-text human approval recorded in `odl Committee` (`2026-12-05 13:37:24 CST`: `"approve all"`), followed by Committee orders `TREE-34` and `TREE-34B` issued by `odl-manager`. `L8-3` remains **`TODO`** in `plan/PLAN.md` (§3.9) and `plan/subplan_L8/L8-3.md` pending implementation, `PREP-*`, `RUN-*`, `CX-*` audit, user-approved push, and green CI.
+- **Rule-1 HTML-guard finding & Committee ruling (`TREE-34B`):**
+  - Attempting `./build/host/fetch fetch` against `https://www.satobs.org/seesat/May-2024/0019.html` (initially pinned as non-vendored `0019.html`) exited with code **`3`** (`fetch: seesat-acs3-iod-20240503: the server returned an HTML document, not a data file. / begins b'<?xml version="1.0" encoding="us-ascii"?>\n<!DOCT'`).
+  - Cause in closed `L0` [`tools/fetch.cpp`](tools/fetch.cpp): `kHtmlStarts` (`line 545`) and `sniff()` (`lines 557–574`, called at `line 632`) deliberately refuse any download beginning with `<!doctype`, `<html`, or `<?xml` to prevent pinning HTTP-200 error pages.
+  - Per Committee `TREE-34B` ruling (`odl-manager`, 2026-12-05): `tools/fetch.cpp` stays **100% untouched**, contributor prose/HTML stays **100% out of the repository**, and ONLY the `74` pure factual 80-column IOD lines (`grep '^59588 24 077B'`, zero HTML tags, zero prose) are vendored as `rewrite/data/vendored/seesat-acs3-iod-20240503/acs3_4353_20240503.iod`.
+- **Terms search for `satobs.org` / SeeSat-L (`FACTUAL-DATA-CITED` `search_recorded`):**
+  - Inspected via `curl -fsSL` on 2026-12-05 (saved outside the repo during verification and removed cleanly after verification; hashes recorded verbatim from `sha256sum`):
+    - `https://www.satobs.org/`: `7,951` bytes, `189` lines, SHA-256 `cf9e001a3a3ed9e8b5073e64da7def28d58a7c8d6491688e8e465a51c6667d51`.
+    - `https://www.satobs.org/seesat/seesatindex.html`: `10,157` bytes, `200` lines, SHA-256 `af9d146e034fa63a2b9f755e160ec021688bf73b0e4146f248cd27e4c4dc9796` (only states Space-Track.org mailing-list posting rules for TLE/RCS elements at line `113`; no restriction or licence on published IOD positional observations).
+    - `https://www.satobs.org/seesat/index.html`: `HTTP 200` (`SeeSat-L Archives`, hypermail index).
+    - `https://www.satobs.org/seesat/May-2024/0019.html`: `11,258` bytes, `203` lines, SHA-256 `e630917169599ce8c424de9a5348022d8e1bfef61bc74a80daecd737ea11c9ae` (Marco Langbroek via SeeSat-L, `Date: Sun, 5 May 2024 15:50:32 +0200` / `2024-05-05 13:50:32 UTC`, note in message body explicitly describes ACS3 12U bus pre-sail-deployment observation).
+  - None of the inspected pages state any copyright notice, licence, or redistribution restriction on IOD astrometric observations; under `FACTUAL-DATA-CITED`, factual `(epoch, RA, Dec)` triplets carry full observer/archive attribution (`Marco Langbroek, SatTrackCam Leiden, station 4353, SeeSat-L archive May-2024/0019.html`).
+- **COSPAR `4353` station coordinates primary citation (not manifest-pinned):**
+  - `https://www.satobs.org/seesat/Aug-2024/0175.html` (`6,099` bytes, `129` lines, SHA-256 `2a950db84a5f784edf89ea457d23320ca53de27e32cb168233017235757a9676`, Marco Langbroek, `2024-08-29 21:45:30 UTC`): `Cospar 4353 (Leiden):     52.15412 N, 4.49081 E (WGS84), +0 m ASL`.
+- **Vendored inputs added to `rewrite/manifest/manifest.json` (`122 -> 124` entries; `rewrite/NOTICE` regenerated):**
+  - **`seesat-acs3-iod-20240503`:** `data/vendored/seesat-acs3-iod-20240503/acs3_4353_20240503.iod`, **`5,476` bytes, `74` lines** (`length = 73` chars + `\n`, `CR_COUNT = 0`, `grep -c '[<>]' = 0`, extraction `grep '^59588 24 077B'`), SHA-256 **`d7e5f8e3a7f3d690b8e1a2804a4a375a256a14f29b6cb1e274ec82077b847c5b`**.
+    - All `74/74` lines: NORAD `59588`, COSPAR `24 077B`, station `4353`, status `G`, time uncertainty `56` (`0.05 s`), angle format `7` (`RaDecMixed`), epoch code `5` (ICRF/J2000), pos uncertainty `16` (`0.001°` = `3.6″`), mag range `S+075`..`S+114` (`+7.5`..`+11.4`, unc `02`).
+    - First line (`line 1`): `59588 24 077B   4353 G 20240503221143424 56 75 1049021+461803 16 S+087 02` (`2024-05-03 22:11:43.424 UTC`).
+    - Last line (`line 74`): `59588 24 077B   4353 G 20240503221147863 56 75 1043006+474985 16 S+082 02` (`2024-05-03 22:11:47.863 UTC`). Span: **`4.439 s`**.
+  - **`horizons-acs3-l8-3-20240503`:** `data/vendored/horizons-acs3-l8-3-20240503/acs3_horizons_20240503.txt`, **`6,690` bytes, `134` lines**, SHA-256 **`2deb4db34c51ab814f542bfa789c00adc4b98e25a4948d9b3e325d3df036ebe0`**, `Target body name: ACS3 (spacecraft) (-159588)     {source: ACS3}`, `Revised: Dec 04, 2026`, `ICRF`, `GEOMETRIC cartesian states`, `KM-S`, `6` rows (`2024-May-03 22:10:00.0000 TDB`..`22:15:00.0000 TDB`, 1-min step).
+    - Exact `t_0` state (`2460434.425694444 = A.D. 2024-May-03 22:13:00.0000 TDB`):
+      `X =-4.385269018502820E+03 Y =-1.046208620474887E+03 Z = 5.861443088902184E+03` km,
+      `VX= 5.179046177706176E+00 VY= 2.819516678564655E+00 VZ= 4.362357767639804E+00` km/s.
+- **Cross-checks on existing `2024-05-03` inputs:**
+  - `eop-c04-20` (`eopc04.1962-now`): `2024   5   3   0  60433.00    0.007127    0.408194  -0.0180579    0.000280   -0.000164    0.001656` (`x_p=0.007127″`, `y_p=0.408194″`, `UT1-UTC=-0.0180579 s`).
+  - `gfz-kp-ap-f107` (`Kp_ap_Ap_SN_F107_since_1932.txt` line `33767`): `2024 05 03`, `Ap = 8`, `F10.7obs = 156.0`, `F10.7adj = 158.6`.
+- **Offline verification:** `./build/host/fetch verify` (`124` entries, exit `0`), `./build/host/fetch check-licences` (`102` build/data entries — `101` allowlist + `1` `drao-fluxtable` stage exception — plus `22` exempt literature entries, exit `0`), and `./build/tools/notice --check` (`124 entries`, exit `0`). Pre-registered in `plan/PLAN.md` (§3.9), `plan/subplan_L8/L8-3.md`, and this section; **zero** C++, spec, CMake, or `tools/ci.sh` changes.
