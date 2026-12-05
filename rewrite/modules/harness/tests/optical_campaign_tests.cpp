@@ -52,6 +52,15 @@ TEST_CASE("HARN-A-030  ACS3 74-line IOD parse, round-trip, Leiden 4353 registry,
     CHECK(s4353->citation.find("0175.html") != std::string::npos);
     CHECK(s4353->citation.find("2a950db84a5f784edf89ea457d23320ca53de27e32cb168233017235757a9676") != std::string::npos);
 
+    const odl::Vec3 r4353 = geodetic_to_itrs_wgs84_m(s4353->location);
+    CHECK_THAT(r4353.x, WithinAbs(3909393.713855, 1e-2));
+    CHECK_THAT(r4353.y, WithinAbs(307045.031797, 1e-2));
+    CHECK_THAT(r4353.z, WithinAbs(5013342.982580, 1e-2));
+    const odl::Vec3 rpole = geodetic_to_itrs_wgs84_m(odl::measmod::Geodetic{90.0 * kDegToRad, 0.0, 0.0});
+    CHECK_THAT(rpole.x, WithinAbs(0.0, 1e-2));
+    CHECK_THAT(rpole.y, WithinAbs(0.0, 1e-2));
+    CHECK_THAT(rpole.z, WithinAbs(6356752.314245, 1e-2));
+
     const std::string iod_text = hfx::slurp(ODL_H_ACS3_IOD_20240503);
     auto obs = read_acs3_iod_observations(
         w, iod_text, *reg, odl::measmod::AngleReduction::Astrometric);
@@ -151,6 +160,8 @@ TEST_CASE("HARN-A-031  Horizons ACS3 seed and Astrometric vs Geometric annual-ab
     CHECK(ev_astro->mean_aberration_shift_arcsec >= 5.0);
     CHECK(ev_astro->mean_aberration_shift_arcsec <= 22.0);
     CHECK_THAT(ev_geom->mean_aberration_shift_arcsec, WithinAbs(0.0, 1e-12));
+    CHECK(ev_astro->rms_2d_arcsec < 500.0);
+    CHECK(ev_astro->rms_2d_arcsec < ev_geom->rms_2d_arcsec);
 
     std::printf(
         "\n[HARN-A-031 pre-fit] astrometric_RMS_2D=%.4f arcsec geometric_RMS_2D=%.4f arcsec "
