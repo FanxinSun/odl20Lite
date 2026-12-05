@@ -2,11 +2,11 @@
 # The statistics (each naming its formula), the IGS satellite-metadata SINEX resolver, and the seven- and fifteen-parameter orbit fits of the L7 exit gate's model, made a library.
 # NO PATH IS EMBEDDED in the library: every file arrives as an argument (reprocheck, gate 13); the pinned paths are compile definitions of the TEST target only.
 odl_add_module(harness
-  SOURCES      src/statistics.cpp src/igs_metadata.cpp src/gnss_campaign.cpp src/memoized_force.cpp src/time_varying_drag.cpp src/slr_campaign.cpp
+  SOURCES      src/statistics.cpp src/igs_metadata.cpp src/gnss_campaign.cpp src/memoized_force.cpp src/time_varying_drag.cpp src/slr_campaign.cpp src/optical_campaign.cpp
   DEPENDS      odl::core odl::time odl::eop odl::frames odl::ephemerides odl::gravity odl::tides odl::thirdbody odl::relativity
                odl::integrators odl::dynamics odl::forcemodel odl::estimation odl::macromodel odl::shadow odl::spacecraft odl::srp odl::ecom odl::io
                odl::atmosphere odl::drag odl::measmod
-  TEST_SOURCES tests/harness_unit_tests.cpp tests/gnss_baselines_tests.cpp tests/slr_campaign_tests.cpp)
+  TEST_SOURCES tests/harness_unit_tests.cpp tests/gnss_baselines_tests.cpp tests/slr_campaign_tests.cpp tests/optical_campaign_tests.cpp)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(odl_harness PRIVATE -ffp-contract=off)
@@ -39,6 +39,8 @@ if(BUILD_TESTING)
   odl_manifest_get(ilrs-lightsail2-np-201908 _h_ls2_np08)
   odl_manifest_get(ilrs-lightsail2-np-201909 _h_ls2_np09)
   odl_manifest_get(ilrs-lightsail2-cpf-190831 _h_ls2_cpf)
+  odl_manifest_get(seesat-acs3-iod-20240503 _h_acs3_iod)
+  odl_manifest_get(horizons-acs3-l8-3-20240503 _h_acs3_hz)
   target_compile_definitions(odl_harness_tests PRIVATE
     ODL_H_SLRF2020_FILE="${_h_slrf_CACHE_PATH}"
     ODL_H_SLRECC_FILE="${_h_slrecc_CACHE_PATH}"
@@ -47,5 +49,7 @@ if(BUILD_TESTING)
     ODL_H_DRAO_FILE="${_h_drao_CACHE_PATH}"
     ODL_H_LS2_NP_201908="${_h_ls2_np08_CACHE_PATH}"
     ODL_H_LS2_NP_201909="${_h_ls2_np09_CACHE_PATH}"
-    ODL_H_LS2_CPF_190831="${_h_ls2_cpf_CACHE_PATH}")
+    ODL_H_LS2_CPF_190831="${_h_ls2_cpf_CACHE_PATH}"
+    ODL_H_ACS3_IOD_20240503="${_h_acs3_iod_CACHE_PATH}"
+    ODL_H_ACS3_HORIZONS_20240503="${_h_acs3_hz_CACHE_PATH}")
 endif()
